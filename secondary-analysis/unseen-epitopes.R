@@ -7,8 +7,8 @@ dat <- fread('/Users/vy/Downloads/matrix_leven_simi_epi.csv', data.table = F)
 rownames(dat) <- dat$epitope
 dat$epitope <- NULL
 
-pred <- fread('/Users/vy/epiTCR/data/nonOverlapingPeptide/withoutMHC/test/full_pred.csv', data.table = F)
-train.obs <- fread('/Users/vy/epiTCR/data/nonOverlapingPeptide/withoutMHC/train/train.csv')
+pred <- fread('/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/test/full_pred.csv', data.table = F)
+train.obs <- fread('/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/train/train.csv')
 any(train.obs$epitope %in% pred$epitope)
 
 dat.test <- dat[unique(pred$epitope), unique(pred$epitope)]

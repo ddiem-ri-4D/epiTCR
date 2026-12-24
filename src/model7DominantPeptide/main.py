@@ -73,7 +73,7 @@ for epitope, result in results.items():
     fpr, tpr, auc_score_rf = result[6], result[7], result[8]
     ax.plot(fpr, tpr, label=f'{epitope} (AUC = {round(auc_score_rf, 3)})', linewidth=2)
 
-ax.plot(fpr_rf_final, tpr_rf_final, label=f'MLibTCR for 7 peptides (AUC = {round(auc_score_rf_final, 3)})', linewidth=2)
+ax.plot(fpr_rf_final, tpr_rf_final, label=f'epiTCR for 7 peptides (AUC = {round(auc_score_rf_final, 3)})', linewidth=2)
 
 plt.legend(loc="best")
 plt.xlabel("1 - Specificity", fontsize=12)

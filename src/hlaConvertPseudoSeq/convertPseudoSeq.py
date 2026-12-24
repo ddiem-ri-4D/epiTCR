@@ -9,7 +9,7 @@ data_cv = pd.read_csv('../data/finalData/finalWithHLA.csv')
 data_cv['HLA'] = data_cv['HLA'].replace(hla_old, hla_new)
 
 # Read the HLA pseudo sequence data
-data_hla = pd.read_csv("../data/hlaCovertPeudoSeq/HLAWithPseudoSeq.csv")
+data_hla = pd.read_csv("../data/hlaConvertPseudoSeq/HLAWithPseudoSeq.csv")
 
 # Create a DataFrame with new HLA names
 data_mhc = pd.DataFrame(hla_new, columns=["HLA name"])

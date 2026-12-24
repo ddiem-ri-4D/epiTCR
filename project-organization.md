@@ -12,10 +12,10 @@ This document explains details about epiTCR project organization, ie. descriptio
     |   |
     │   ├── get10Subsampling                            <- set 10 time samplings on epiTCR, ATMTCR and NetTCR data
     │   │
-    │   ├── hlaConvertPeudoSeq                                                                     
+    │   ├── hlaConvertPseudoSeq                                                                     
     │   │   └── HLAWithPseudoSeq.csv                    <- Converted to pseudo sequence with HLA 
     |   |
-    │   ├── nonOverlapingPeptide                             
+    │   ├── nonOverlappingPeptide                             
     │   │   │
     │   │   ├── withMHC                                 <- Preprocessed unseen data with MLC
     │   │   │                                           
