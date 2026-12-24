@@ -1,3 +1,9 @@
+import sys
+from pathlib import Path
+
+# The shared modules live in src/modules; make the repository root importable.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 import numpy as np
 import pandas as pd
 import time
@@ -9,8 +15,8 @@ from sklearn.model_selection import train_test_split, StratifiedKFold
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_curve, auc, classification_report, accuracy_score
 import warnings
-import modules.processor as Processor
-import modules.model as Model
+import src.modules.processor as Processor
+import src.modules.model as Model
 
 warnings.simplefilter(action="ignore", category=FutureWarning)
 
