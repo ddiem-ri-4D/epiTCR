@@ -1,6 +1,12 @@
+import sys
+from pathlib import Path
+
+# The shared modules live in src/modules; make the repository root importable.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 import pandas as pd
 from thefuzz import process, fuzz
-import modules.processor as Processor
+import src.modules.processor as Processor
 
 # Read the training and test data
 data_train = pd.read_csv("../../data/non_overlapping_peptides/without_mhc/train/train.csv")
