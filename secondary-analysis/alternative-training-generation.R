@@ -1,3 +1,6 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 library(data.table)
 library(ggplot2)
 library(dplyr)
@@ -15,7 +18,7 @@ intrain.ndominant <- intrain[!intrain$epitope %in% dominant,]
 
 intrain.dominant <- intrain[intrain$epitope %in% dominant,]
 train.ndominant <- train[train$epitope %in% intrain.ndominant$epitope,]
-write.table(train.ndominant, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train.csv', quote = F, row.names = F, col.names = T, append = F, sep = ',')
+write.table(train.ndominant, 'data/pred7DominantPeptide/alternative-trainings/alternative_train.csv', quote = F, row.names = F, col.names = T, append = F, sep = ',')
 
 #-- epitope not in train
 ntrain <- test01[!test01$epitope %in% train$epitope,]
@@ -31,13 +34,13 @@ alter.train.dominant <- rbind(alter.train.dominant.pos, train.dominant.neg)
 dim(alter.train.dominant)
 alter.train <- rbind(alter.train.dominant, train.ndominant)
 dim(alter.train)
-write.table(alter.train, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train_v2.csv', quote = F, sep = ',', row.names = F, append = F)
+write.table(alter.train, 'data/pred7DominantPeptide/alternative-trainings/alternative_train_v2.csv', quote = F, sep = ',', row.names = F, append = F)
 
 train.dominant <- train[train$epitope %in% dominant,]
 train.dominant.neg <- train.dominant[train.dominant$binder == 0,]
 alter.train <- rbind(train.dominant.neg, train.ndominant)
 dim(alter.train)
-write.table(alter.train, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train_v3.csv', quote = F, sep = ',', row.names = F, append = F)
+write.table(alter.train, 'data/pred7DominantPeptide/alternative-trainings/alternative_train_v3.csv', quote = F, sep = ',', row.names = F, append = F)
 
 train.dominant <- train[train$epitope %in% dominant,]
 train.dominant.pos <- train.dominant[train.dominant$binder == 1,]
@@ -48,7 +51,7 @@ alter.train.dominant <- rbind(alter.train.dominant.pos, train.dominant.neg)
 dim(alter.train.dominant)
 alter.train <- rbind(alter.train.dominant, train.ndominant)
 dim(alter.train)
-write.table(alter.train, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train_v4.csv', quote = F, sep = ',', row.names = F, append = F)
+write.table(alter.train, 'data/pred7DominantPeptide/alternative-trainings/alternative_train_v4.csv', quote = F, sep = ',', row.names = F, append = F)
 
 train.dominant <- train[train$epitope %in% dominant,]
 train.dominant.pos <- train.dominant[train.dominant$binder == 1,]
@@ -59,7 +62,7 @@ alter.train.dominant <- rbind(alter.train.dominant.pos, train.dominant.neg)
 dim(alter.train.dominant)
 alter.train <- rbind(alter.train.dominant, train.ndominant)
 dim(alter.train)
-write.table(alter.train, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train_v5.csv', quote = F, sep = ',', row.names = F, append = F)
+write.table(alter.train, 'data/pred7DominantPeptide/alternative-trainings/alternative_train_v5.csv', quote = F, sep = ',', row.names = F, append = F)
 
 train.dominant <- train[train$epitope %in% dominant,]
 train.dominant.pos <- train.dominant[train.dominant$binder == 1,]
@@ -70,7 +73,7 @@ alter.train.dominant <- rbind(alter.train.dominant.pos, train.dominant.neg)
 dim(alter.train.dominant)
 alter.train <- rbind(alter.train.dominant, train.ndominant)
 dim(alter.train)
-write.table(alter.train, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train_v6.csv', quote = F, sep = ',', row.names = F, append = F)
+write.table(alter.train, 'data/pred7DominantPeptide/alternative-trainings/alternative_train_v6.csv', quote = F, sep = ',', row.names = F, append = F)
 
 train.dominant <- train[train$epitope %in% dominant,]
 train.dominant.pos <- train.dominant[train.dominant$binder == 1,]
@@ -81,4 +84,4 @@ alter.train.dominant <- rbind(train.dominant.pos, alter.train.dominant.neg)
 dim(alter.train.dominant)
 alter.train <- rbind(alter.train.dominant, train.ndominant)
 dim(alter.train)
-write.table(alter.train, '/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/alternative_train_v7.csv', quote = F, sep = ',', row.names = F, append = F)
+write.table(alter.train, 'data/pred7DominantPeptide/alternative-trainings/alternative_train_v7.csv', quote = F, sep = ',', row.names = F, append = F)

@@ -1,3 +1,6 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 library(data.table)
 library(ggplot2)
 library(dplyr)
@@ -23,9 +26,9 @@ calculate_metrics <- function(prob, label, p_thres) {
 
 dominant <- c('NLVPMVATV', 'KLGGALQAK', 'GILGFVFTL', 'TPRVTGGGAM', 'GLCTLVAML', 'AVFDRKSDAK',
               'ELAGIGILTV')
-files <- list.files('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-training-pred/epiTCR/', pattern = 'alternative-training-pred-test01', full.names = T)
-train <- fread('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/train.csv', data.table =  F)
-test01 <- fread('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/test01.csv', data.table = F)
+files <- list.files('data/pred7DominantPeptide/alternative-training-pred/epiTCR/', pattern = 'alternative-training-pred-test01', full.names = T)
+train <- fread('data/pred7DominantPeptide/alternative-trainings/train.csv', data.table =  F)
+test01 <- fread('data/pred7DominantPeptide/alternative-trainings/test01.csv', data.table = F)
 p_thres <- 0.5
 
 perf <- NULL
@@ -186,8 +189,8 @@ ggplot(perf[perf$variable == 'AUC' & perf$group %in% c('Overall', 'Dominant pept
   guides(fill = guide_legend(title = 'Groups'))
 
 #---
-test01 <- fread('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-training-pred/epiTCR/alternative-training-pred-test01-original.csv', data.table = F)
-files <- list.files('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-training-pred/NetTCR', full.names = T)
+test01 <- fread('data/pred7DominantPeptide/alternative-training-pred/epiTCR/alternative-training-pred-test01-original.csv', data.table = F)
+files <- list.files('data/pred7DominantPeptide/alternative-training-pred/NetTCR', full.names = T)
 
 perf <- NULL
 for (file in files) {

@@ -1,9 +1,12 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 # get all data
-fulldat <- fread('/Users/vy/epiTCR/data/finalData/finalWithoutHLA.csv', data.table = F)
+fulldat <- fread('data/finalData/finalWithoutHLA.csv', data.table = F)
 pos.pep <- unique(fulldat$epitope[fulldat$binder == 1])
 neg.pep <- unique(fulldat$epitope[fulldat$binder == 0])
 
-generated <- fread('/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/generated_data_300000.csv', data.table = F) #%>% sample_n(., size = 300000)
+generated <- fread('data/nonOverlappingPeptide/withoutMHC/generated_data_300000.csv', data.table = F) #%>% sample_n(., size = 300000)
 length(unique(generated$epitope))
 neg.pep <- unique(c(neg.pep, unique(generated$epitope)))
 length(neg.pep[neg.pep %in% pos.pep]) # 44 wt peptides having positive interactions
@@ -78,10 +81,10 @@ neg.test.obs.10x <- fulldat[fulldat$epitope %in% neg.test.pep & fulldat$binder =
 train.obs <- rbind(cbind(train.mix.balance, cat = 'mix'),
                   cbind(pos.train.obs, cat = 'pos'),
                   cbind(neg.train.obs, cat = 'neg'))
-write.table(train.obs, '/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/train/train.csv', quote = F, row.names = F, sep = ',')
+write.table(train.obs, 'data/nonOverlappingPeptide/withoutMHC/train/train.csv', quote = F, row.names = F, sep = ',')
 
 test.obs.full <- rbind(cbind(mix.test.obs, cat = 'mix'),
                        cbind(pos.test.obs, cat = 'pos'),
                        cbind(neg.test.obs.full, cat = 'neg'))
-write.table(test.obs.full, '/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/test/test.csv', quote = F, row.names = F, sep = ',')
+write.table(test.obs.full, 'data/nonOverlappingPeptide/withoutMHC/test/test.csv', quote = F, row.names = F, sep = ',')
 

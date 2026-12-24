@@ -1,3 +1,6 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 library(data.table)
 library(dplyr)
 library(ggplot2)
@@ -32,7 +35,7 @@ calculate_metrics <- function(prob, label, p_thres) {
 }
 
 # label shuffling
-files <- list.files('/Users/vy/epiTCR/data/predepiTCRData/withoutMHC', full.names = T)
+files <- list.files('data/predepiTCRData/withoutMHC', full.names = T)
 test01 <- fread(files[1], data.table = F)
 dim(test01)
 test01$shuffled_binder <- sample(test01$binder)
@@ -46,7 +49,7 @@ ggroc(list(roc.obj1, roc.obj2), legacy.axes = TRUE) + xlab("FPR") + ylab("TPR") 
   cowplot::theme_cowplot() + guides(color = guide_legend(title ="Prediction on:"))
 
 # #calculate epiTCR perf, no need to rerun
-# files <- list.files('/Users/vy/epiTCR/data/predepiTCRData/withoutMHC', full.names = T)
+# files <- list.files('data/predepiTCRData/withoutMHC', full.names = T)
 # files
 #
 # perf <- NULL
@@ -61,11 +64,11 @@ ggroc(list(roc.obj1, roc.obj2), legacy.axes = TRUE) + xlab("FPR") + ylab("TPR") 
 # }
 # colnames(perf) <- c('acc', 'sens', 'spec', 'auc', 'test')
 # write.table(perf,
-#             '/Users/vy/epiTCR/data/predToolsData/performance_output/epiTCR_output_performance_without_mhc.csv',
+#             'data/predToolsData/performance_output/epiTCR_output_performance_without_mhc.csv',
 #             quote = F, row.names = F, sep = ',')
 
 # without MHC
-files <- list.files('/Users/vy/epiTCR/data/predToolsData/performance_output', full.names = T)
+files <- list.files('data/predToolsData/performance_output', full.names = T)
 files <- files[!grepl('with_|pMTnet|mlibtcr', files)]
 
 all = NULL
