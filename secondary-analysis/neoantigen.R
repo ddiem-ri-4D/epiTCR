@@ -24,7 +24,7 @@ calculate_metrics <- function(prob, label, p_thres) {
 training <- fread('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/train.csv', data.table = F)
 training$type <- 'training'
 
-all.wohla <- fread('/Users/vy/epiTCR/data/finalData/finalwithoutHLA.csv', data.table = F)
+all.wohla <- fread('/Users/vy/epiTCR/data/finalData/finalWithoutHLA.csv', data.table = F)
 all.wohla$type <- 'original'
 
 all_pred <- fread('/Users/vy/epiTCR/data/predepiTCRData/fullTestset/predictWithoutMHC.csv', data.table = F)

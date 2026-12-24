@@ -51,10 +51,10 @@ def plot_metrics(df, metric, ylim, save_name):
     plt.show()
 
 # Generate plots
-plot_metrics(df_acc, 'Accuracy', [0.0, 1.10], "../../analysis/figures/comparisonWithmhcAcc005.png")
-plot_metrics(df_sens, 'Sensitivity', [0.0, 1.15], "../../analysis/figures/comparisonWithmhcSens005.png")
-plot_metrics(df_spec, 'Specificity', [0.0, 1.19], "../../analysis/figures/comparisonWithmhcSpec005.png")
-plot_metrics(df_auc, 'AUC', [0.0, 1.19], "../../analysis/figures/comparisonWithmhcAUC005.png")
+plot_metrics(df_acc, 'Accuracy', [0.0, 1.10], "../../analysis/figures/comparisonWithMHCAcc005.png")
+plot_metrics(df_sens, 'Sensitivity', [0.0, 1.15], "../../analysis/figures/comparisonWithMHCSens005.png")
+plot_metrics(df_spec, 'Specificity', [0.0, 1.19], "../../analysis/figures/comparisonWithMHCSpec005.png")
+plot_metrics(df_auc, 'AUC', [0.0, 1.19], "../../analysis/figures/comparisonWithMHCAUC005.png")
 
 # Repeat with another set of data for further comparison
 mlib_acc_002 = [0.89,0.88,0.89,0.89,0.88,0.89,0.88,0.89,0.88]
@@ -74,7 +74,7 @@ df_spec_002 = create_df("Specificity", mlib_spec_002, pmtnet_spec_002)
 df_auc_002 = create_df("AUC", mlib_auc_002, pmtnet_auc_002)
 
 # Generate plots for new data
-plot_metrics(df_acc_002, 'Accuracy', [0.0, 1.10], "../../analysis/figures/comparisonWithmhcAcc002.png")
-plot_metrics(df_sens_002, 'Sensitivity', [0.0, 1.15], "../../analysis/figures/comparisonWithmhcSens002.png")
-plot_metrics(df_spec_002, 'Specificity', [0.0, 1.19], "../../analysis/figures/comparisonWithmhcSpec002.png")
-plot_metrics(df_auc_002, 'AUC', [0.0, 1.19], "../../analysis/figures/comparisonWithmhcAUC002.png")
+plot_metrics(df_acc_002, 'Accuracy', [0.0, 1.10], "../../analysis/figures/comparisonWithMHCAcc002.png")
+plot_metrics(df_sens_002, 'Sensitivity', [0.0, 1.15], "../../analysis/figures/comparisonWithMHCSens002.png")
+plot_metrics(df_spec_002, 'Specificity', [0.0, 1.19], "../../analysis/figures/comparisonWithMHCSpec002.png")
+plot_metrics(df_auc_002, 'AUC', [0.0, 1.19], "../../analysis/figures/comparisonWithMHCAUC002.png")

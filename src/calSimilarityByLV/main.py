@@ -3,8 +3,8 @@ from thefuzz import process, fuzz
 import modules.processor as Processor
 
 # Read the training and test data
-data_train = pd.read_csv("../../data/nonOverlapingPeptide/withoutMHC/train/train.csv")
-data_test = pd.read_csv("../../data/nonOverlapingPeptide/withoutMHC/test/test.csv")
+data_train = pd.read_csv("../../data/nonOverlappingPeptide/withoutMHC/train/train.csv")
+data_test = pd.read_csv("../../data/nonOverlappingPeptide/withoutMHC/test/test.csv")
 
 # Combine training and test data
 data_full = pd.concat([data_train, data_test], axis=0)
