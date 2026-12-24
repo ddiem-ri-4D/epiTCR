@@ -1,3 +1,6 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 library(data.table)
 library(ggplot2)
 library(rquery)
@@ -21,13 +24,13 @@ calculate_metrics <- function(prob, label, p_thres) {
   return(res)
 }
 
-training <- fread('/Users/vy/epiTCR/data/pred7DominantPeptide/alternative-trainings/train.csv', data.table = F)
+training <- fread('data/pred7DominantPeptide/alternative-trainings/train.csv', data.table = F)
 training$type <- 'training'
 
-all.wohla <- fread('/Users/vy/epiTCR/data/finalData/finalWithoutHLA.csv', data.table = F)
+all.wohla <- fread('data/finalData/finalWithoutHLA.csv', data.table = F)
 all.wohla$type <- 'original'
 
-all_pred <- fread('/Users/vy/epiTCR/data/predepiTCRData/fullTestset/predictWithoutMHC.csv', data.table = F)
+all_pred <- fread('data/predepiTCRData/fullTestset/predictWithoutMHC.csv', data.table = F)
 dim(unique(all_pred))
 dim(all_pred)
 
@@ -44,7 +47,7 @@ dim(all_pred.merged)
 dim(training)
 
 all_pred.merged <- all_pred.merged[, c(1:5)]
-neo <- readxl::read_excel('/Users/vy/epiTCR/data/neoantigen/Neoantigen confirmation.xlsx', sheet = 'Sheet1')
+neo <- readxl::read_excel('data/neoantigen/neoantigenConfirmation.xlsx', sheet = 'Sheet1')
 neo <- neo[neo$cancer != 'NA',]
 neo <- neo[, c(1:7)]
 neo.pred <- merge(neo, all_pred.merged, by = c('epitope'), all.x = F, all.y = F)

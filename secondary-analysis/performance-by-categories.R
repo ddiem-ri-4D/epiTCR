@@ -1,3 +1,6 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 library(data.table)
 library(ggplot2)
 
@@ -22,10 +25,10 @@ calculate_metrics <- function(prob, label, p_thres) {
 
 dominant <- c('NLVPMVATV', 'KLGGALQAK', 'GILGFVFTL', 'TPRVTGGGAM', 'GLCTLVAML', 'AVFDRKSDAK', 'ELAGIGILTV')
 
-binding.train <- fread('/Users/vy/epiTCR/data/categories/full-training-with-categories.csv', data.table = F)
+binding.train <- fread('data/categories/full-training-with-categories.csv', data.table = F)
 train.dominant <- binding.train[binding.train$epitope %in% dominant,]
 
-binding.pred <- fread('/Users/vy/epiTCR/data/categories/full-prediction-with-categories.csv', data.table = F)
+binding.pred <- fread('data/categories/full-prediction-with-categories.csv', data.table = F)
 virus.perf <- calculate_metrics(binding.pred$predict_proba[binding.pred$Pathogen_source == 'virus'],
                                 binding.pred$binder[binding.pred$Pathogen_source == 'virus'], 0.5)
 

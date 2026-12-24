@@ -1,14 +1,17 @@
+# Paths in this script are relative to the repository root.
+# Set the working directory there before running, e.g. setwd("~/epiTCR").
+
 library(gplots)
 library(data.table)
 library(dplyr)
 library(factoextra)
 
-dat <- fread('/Users/vy/Downloads/matrix_leven_simi_epi.csv', data.table = F)
+dat <- fread('data/similarityScore/matrixLevenSimiEpi.csv', data.table = F)
 rownames(dat) <- dat$epitope
 dat$epitope <- NULL
 
-pred <- fread('/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/test/full_pred.csv', data.table = F)
-train.obs <- fread('/Users/vy/epiTCR/data/nonOverlappingPeptide/withoutMHC/train/train.csv')
+pred <- fread('data/nonOverlappingPeptide/withoutMHC/test/full_pred.csv', data.table = F)
+train.obs <- fread('data/nonOverlappingPeptide/withoutMHC/train/train.csv')
 any(train.obs$epitope %in% pred$epitope)
 
 dat.test <- dat[unique(pred$epitope), unique(pred$epitope)]
