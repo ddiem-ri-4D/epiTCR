@@ -8,6 +8,9 @@ library(dplyr)
 dominant <- c('NLVPMVATV', 'KLGGALQAK', 'GILGFVFTL', 'TPRVTGGGAM', 'GLCTLVAML', 'AVFDRKSDAK',
               'ELAGIGILTV')
 
+# The two inputs below are not part of this repository: they were read from a
+# local working directory when this analysis was first run. Point them at your
+# own copies before running this script.
 train <- fread('/Users/vy/Desktop/GS/TCR-epitope-prediction/train.csv', data.table =  F)
 test01 <- fread('/Users/vy/Desktop/06032022_predict_15testsets/predict_test15.csv', data.table = F)
 test01.dominant <- test01[test01$epitope %in% dominant,]
