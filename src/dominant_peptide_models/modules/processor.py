@@ -124,7 +124,7 @@ def checkLengthEpitope(df):
     df["len_epitope"] = df.epitope.str.len()
     df = df[(df["len_epitope"] <= 11) & (df["len_epitope"] >= 8)]
     df = df.drop(['len_epitope'], axis=1)
-    discard = ["\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ']
+    discard = [r"\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ']
     df = df[~df.epitope.str.contains('|'.join(discard))]
     df = df.reset_index(drop=True)
     return df
@@ -133,7 +133,7 @@ def checkLengthTCR(df):
     df["len_cdr3"] = df.CDR3b.str.len()
     df = df[(df["len_cdr3"] <= 19) & (df["len_cdr3"] >= 8)]
     df = df.drop(['len_cdr3'], axis=1)
-    discard = ["\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ']
+    discard = [r"\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ']
     df = df[~df.CDR3a.str.contains('|'.join(discard))]
     df = df.reset_index(drop=True)
     return df
@@ -146,7 +146,7 @@ def checkLengthFulla(df):
     df = df.drop(['len_epitope', 'len_cdr3'], axis=1)
     df = df.reset_index(drop=True)
 
-    discard = ["\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ', '#', '\(', '\?']
+    discard = [r"\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ', '#', r'\(', r'\?']
     df = df[~df.CDR3a.str.contains('|'.join(discard))]
     df = df[~df.epitope.str.contains('|'.join(discard))]
     return df
@@ -159,7 +159,7 @@ def checkLengthFullb(df):
     df = df.drop(['len_epitope', 'len_cdr3'], axis=1)
     df = df.reset_index(drop=True)
 
-    discard = ["\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ', '#', '\(', '\?']
+    discard = [r"\*", '_', '-', 'O', '1', 'y', 'l', 'X', '/', ' ', '#', r'\(', r'\?']
     df = df[~df.CDR3b.str.contains('|'.join(discard))]
     df = df[~df.epitope.str.contains('|'.join(discard))]
     return df
