@@ -25,7 +25,7 @@ This document explains details about epiTCR project organization, ie. descriptio
     │   │
     │   ├── predictions_epitcr                             
     │   │   │
-    │   │   ├── fullTestset                             <- epiTCR prediction with full testset
+    │   │   ├── full_test_set                             <- epiTCR prediction with full testset
     │   │   │
     │   │   ├── with_mhc                                 <- epiTCR prediction with trained model on 9 testsets
     │   │   │                                                                                     
@@ -116,9 +116,9 @@ This document explains details about epiTCR project organization, ie. descriptio
     │   │
     │   ├── predict_full_test                            
     │   │   │                                           
-    │   │   ├── with_mhc.py                              <- Scripts for full prediction on observations with MHC
+    │   │   ├── predict_with_mhc.py                              <- Scripts for full prediction on observations with MHC
     │   │   │                                           
-    │   │   └── without_mhc.py                           <- Scripts for full prediction on observations without MHC 
+    │   │   └── predict_without_mhc.py                           <- Scripts for full prediction on observations without MHC 
     │   │
     │   ├── evaluate_baselines                                 <- Scripts for performance evaluation
     │   │
