@@ -1,64 +1,111 @@
+"""Train an epiTCR model and predict TCR-peptide binding with it.
+
+Two chain settings are supported:
+    ce   CDR3b + epitope
+    cem  CDR3b + epitope + full length MHC
+
+Example
+-------
+    python3 epiTCR.py \
+        --trainfile data/split_data/with_mhc/train/train.csv \
+        --testfile  data/split_data/with_mhc/test/test01.csv \
+        --chain cem
+"""
+
+import pickle
 import sys
+from argparse import ArgumentParser
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from imblearn.under_sampling import RandomUnderSampler
-from argparse import ArgumentParser
+
 import src.modules.processor as Processor
-import src.modules.model as Model
 
-# Argument parsing
-parser = ArgumentParser(description="Specifying Input Parameters")
-parser.add_argument("-tr", "--trainfile", required=True, help="Specify the full path of the training file with TCR sequences")
-parser.add_argument("-te", "--testfile", required=True, help="Specify the full path of the test file with TCR sequences")
-parser.add_argument("-c", "--chain", default="ce", help="Specify the chain(s) to use (ce, cem). Default: ce")
-parser.add_argument("-o", "--outfile", default="output.csv", help="Specify output file")
-args = parser.parse_args()
+BINDING_THRESHOLD = 0.5
 
-chain = args.chain
+# One entry per chain setting: the hyper-parameters published with the paper,
+# and the encoders that turn the raw sequences into BLOSUM62 features.
+CHAIN_SETTINGS = {
+    "ce": {
+        "label": "without MHC",
+        "classifier": dict(bootstrap=False, max_features=15, n_estimators=300),
+        "encode_train": Processor.dataRepresentationDownsamplingWithoutMHCb,
+        "encode_test": Processor.dataRepresentationBlosum62WithoutMHCb,
+        "default_model": "models/rdforestWithoutMHCModel.pickle",
+    },
+    "cem": {
+        "label": "with MHC",
+        "classifier": dict(max_features=20, n_estimators=300),
+        "encode_train": Processor.dataRepresentationDownsamplingWithMHCb,
+        "encode_test": Processor.dataRepresentationBlosum62WithMHCb,
+        "default_model": "models/rdforestWithMHCModel.pickle",
+    },
+}
 
-if chain not in ["ce", "cem"]:
-    sys.exit("Invalid chain. You can select ce (cdr3b+epitope) or cem (cdr3b+epitope+mhc)")
 
-print('Loading and encoding the dataset...')
-train_data = pd.read_csv(args.trainfile)
-test_data = pd.read_csv(args.testfile)
+def parse_args(argv=None):
+    parser = ArgumentParser(description="Train an epiTCR model and predict with it")
+    parser.add_argument("-tr", "--trainfile", required=True,
+                        help="CSV file with the training TCR sequences")
+    parser.add_argument("-te", "--testfile", required=True,
+                        help="CSV file with the TCR sequences to predict")
+    parser.add_argument("-c", "--chain", default="ce", choices=sorted(CHAIN_SETTINGS),
+                        help="Chain(s) to use: ce (cdr3b+epitope) or "
+                             "cem (cdr3b+epitope+mhc). Default: ce")
+    parser.add_argument("-o", "--outfile", default="output.csv",
+                        help="Where to write the predictions. Default: output.csv")
+    parser.add_argument("-s", "--savemodel", default=None,
+                        help="Where to write the trained model. Defaults to "
+                             "epitcr_<chain>_model.pickle in the working directory. "
+                             "Pass a path under models/ only if you mean to replace "
+                             "the released pre-trained model.")
+    return parser.parse_args(argv)
 
-models = [
-    ('Random Forest - without MHC', RandomForestClassifier(bootstrap=False, max_features=15, n_estimators=300, n_jobs=-1, random_state=42)),
-    ('Random Forest - with MHC', RandomForestClassifier(max_features=20, n_estimators=300, n_jobs=-1, random_state=42))
-]
 
-if chain == 'ce':
-    X_train, y_train = Processor.dataRepresentationDownsamplingWithoutMHCb(train_data)
-    X_test = Processor.dataRepresentationBlosum62WithoutMHCb(test_data)
-    y_test = test_data[["binder"]]
+def train_model(train_data, setting):
+    """Fit a random forest on the downsampled, BLOSUM62-encoded training set."""
+    features, labels = setting["encode_train"](train_data)
+    classifier = RandomForestClassifier(n_jobs=-1, random_state=42,
+                                        **setting["classifier"])
+    return classifier.fit(features, np.ravel(labels))
 
-    print('Training Random Forest without MHC...')
-    rf_model = models[0][1].fit(X_train, np.ravel(y_train))
-    Model.saveByPickle(rf_model, "./models/rdforestWithoutMHCModel.pickle")
 
-    print('Evaluating Random Forest without MHC...')
-    y_rf_test_proba = rf_model.predict_proba(X_test)[:, 1]
-    df_test_rf = pd.DataFrame({'predict_proba': y_rf_test_proba})
-    df_prob_test_rf = pd.concat([test_data.reset_index(drop=True), df_test_rf], axis=1)
-    df_prob_test_rf['binder_pred'] = (df_prob_test_rf['predict_proba'] >= 0.5).astype(int)
-    df_prob_test_rf.to_csv(args.outfile, index=False)
+def predict(model, test_data, setting):
+    """Return test_data with a predicted probability and a binary call added."""
+    probabilities = model.predict_proba(setting["encode_test"](test_data))[:, 1]
+    predictions = pd.concat(
+        [test_data.reset_index(drop=True),
+         pd.DataFrame({"predict_proba": probabilities})],
+        axis=1,
+    )
+    predictions["binder_pred"] = (
+        predictions["predict_proba"] >= BINDING_THRESHOLD
+    ).astype(int)
+    return predictions
 
-else:
-    X_train_mhc, y_train_mhc = Processor.dataRepresentationDownsamplingWithMHCb(train_data)
-    X_test_mhc = Processor.dataRepresentationBlosum62WithMHCb(test_data)
-    y_test_mhc = test_data[["binder"]]
 
-    print('Training Random Forest with MHC...')
-    rf_model_mhc = models[1][1].fit(X_train_mhc, np.ravel(y_train_mhc))
-    Model.saveByPickle(rf_model_mhc, "./models/rdforestWithMHCModel.pickle")
+def main(argv=None):
+    args = parse_args(argv)
+    setting = CHAIN_SETTINGS[args.chain]
+    model_path = args.savemodel or f"epitcr_{args.chain}_model.pickle"
 
-    print('Evaluating Random Forest with MHC...')
-    y_rf_test_proba_mhc = rf_model_mhc.predict_proba(X_test_mhc)[:, 1]
-    df_test_rf_mhc = pd.DataFrame({'predict_proba': y_rf_test_proba_mhc})
-    df_prob_test_rf_mhc = pd.concat([test_data.reset_index(drop=True), df_test_rf_mhc], axis=1)
-    df_prob_test_rf_mhc['binder_pred'] = (df_prob_test_rf_mhc['predict_proba'] >= 0.5).astype(int)
-    df_prob_test_rf_mhc.to_csv(args.outfile, index=False)
+    print("Loading and encoding the dataset...")
+    train_data = pd.read_csv(args.trainfile)
+    test_data = pd.read_csv(args.testfile)
 
-print('Done!')
+    print(f"Training Random Forest {setting['label']}...")
+    model = train_model(train_data, setting)
+    with open(model_path, "wb") as handle:
+        pickle.dump(model, handle)
+    print(f"Model saved to {model_path}")
+
+    print(f"Evaluating Random Forest {setting['label']}...")
+    predict(model, test_data, setting).to_csv(args.outfile, index=False)
+    print(f"Predictions written to {args.outfile}")
+    print("Done!")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

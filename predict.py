@@ -1,54 +1,74 @@
-import numpy as np
-import sys
+"""Predict TCR-peptide binding with a pre-trained epiTCR model.
+
+The input needs the sequence columns only (CDR3b, epitope and, for the cem
+chain, MHC); a binder column is not required.
+
+Example
+-------
+    python3 predict.py \
+        --testfile  data/split_data/with_mhc/test/test01.csv \
+        --modelfile models/rdforestWithMHCModel.pickle \
+        --chain cem
+"""
+
 import pickle
-import pandas as pd
+import sys
 from argparse import ArgumentParser
+
+import pandas as pd
 
 import src.modules.processor as Processor
 
-# Argument parsing
-parser = ArgumentParser(description="Specifying Input Parameters")
-parser.add_argument("-te", "--testfile", required=True, help="Specify the full path of the file with TCR sequences")
-parser.add_argument("-mf", "--modelfile", required=True, help="Specify the full path of the file with trained model")
-parser.add_argument("-c", "--chain", default="ce", help="Specify the chain(s) to use (ce, cem). Default: ce")
-parser.add_argument("-o", "--outfile", default="output.csv", help="Specify output file")
-args = parser.parse_args()
+BINDING_THRESHOLD = 0.5
 
-chain = args.chain
-modelfile = args.modelfile
-outfile = args.outfile
+ENCODERS = {
+    "ce": ("without MHC", Processor.dataRepresentationBlosum62WithoutMHCb),
+    "cem": ("with MHC", Processor.dataRepresentationBlosum62WithMHCb),
+}
 
-# Load test data
-test_data = pd.read_csv(args.testfile)
 
-assert chain in ["ce", "cem"], "Invalid chain. You can select ce (cdr3b+epitope), cem (cdr3b+epitope+mhc)"
+def parse_args(argv=None):
+    parser = ArgumentParser(description="Predict with a pre-trained epiTCR model")
+    parser.add_argument("-te", "--testfile", required=True,
+                        help="CSV file with the TCR sequences to predict")
+    parser.add_argument("-mf", "--modelfile", required=True,
+                        help="Pickle file holding the trained model")
+    parser.add_argument("-c", "--chain", default="ce", choices=sorted(ENCODERS),
+                        help="Chain(s) to use: ce (cdr3b+epitope) or "
+                             "cem (cdr3b+epitope+mhc). Default: ce")
+    parser.add_argument("-o", "--outfile", default="output.csv",
+                        help="Where to write the predictions. Default: output.csv")
+    return parser.parse_args(argv)
 
-if chain == 'ce':
-    X_test = Processor.dataRepresentationBlosum62WithoutMHCb(test_data)
-    y_test = test_data[["binder"]]
 
-    rf_model = pickle.load(open(modelfile, 'rb'))
-    print('Evaluating Random Forest without MHC...')
-    
-    y_rf_test_proba = rf_model.predict_proba(X_test)[:, 1]
-    df_test_rf = pd.DataFrame({'predict_proba': y_rf_test_proba})
-    df_prob_test_rf = pd.concat([test_data.reset_index(drop=True), df_test_rf], axis=1)
-    df_prob_test_rf['binder_pred'] = (df_prob_test_rf['predict_proba'] >= 0.5).astype(int)
-    
-    df_prob_test_rf.to_csv(outfile, index=False)
-    print('Done!')
+def predict(model, test_data, encode):
+    """Return test_data with a predicted probability and a binary call added."""
+    probabilities = model.predict_proba(encode(test_data))[:, 1]
+    predictions = pd.concat(
+        [test_data.reset_index(drop=True),
+         pd.DataFrame({"predict_proba": probabilities})],
+        axis=1,
+    )
+    predictions["binder_pred"] = (
+        predictions["predict_proba"] >= BINDING_THRESHOLD
+    ).astype(int)
+    return predictions
 
-else:
-    X_test_mhc = Processor.dataRepresentationBlosum62WithMHCb(test_data)
-    y_test_mhc = test_data[["binder"]]
 
-    rf_model_mhc = pickle.load(open(modelfile, 'rb'))
-    print('Evaluating Random Forest with MHC...')
-    
-    y_rf_test_proba_mhc = rf_model_mhc.predict_proba(X_test_mhc)[:, 1]
-    df_test_rf_mhc = pd.DataFrame({'predict_proba': y_rf_test_proba_mhc})
-    df_prob_test_rf_mhc = pd.concat([test_data.reset_index(drop=True), df_test_rf_mhc], axis=1)
-    df_prob_test_rf_mhc['binder_pred'] = (df_prob_test_rf_mhc['predict_proba'] >= 0.5).astype(int)
-    
-    df_prob_test_rf_mhc.to_csv(outfile, index=False)
-    print('Done!')
+def main(argv=None):
+    args = parse_args(argv)
+    label, encode = ENCODERS[args.chain]
+
+    test_data = pd.read_csv(args.testfile)
+    with open(args.modelfile, "rb") as handle:
+        model = pickle.load(handle)
+
+    print(f"Evaluating Random Forest {label}...")
+    predict(model, test_data, encode).to_csv(args.outfile, index=False)
+    print(f"Predictions written to {args.outfile}")
+    print("Done!")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
